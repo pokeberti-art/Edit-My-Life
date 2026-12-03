@@ -1,5 +1,5 @@
 // Service worker di Edit My Life: funziona offline e mostra le notifiche
-const CACHE = 'eml-v1';
+const CACHE = 'eml-v2';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest',
   './icons/logo.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
@@ -16,7 +16,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return; // Supabase, font, CDN: sempre dalla rete
   e.respondWith(
-    fetch(req).then(res => {
+    fetch(req, {cache:'no-store'}).then(res => {
       const copy = res.clone();
       caches.open(CACHE).then(c => c.put(req, copy));
       return res;
