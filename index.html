@@ -15,8 +15,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600;700&family=Pinyon+Script&display=swap" rel="stylesheet">
-<script src="config.js"></script>
+<script>window.__emlCfgErr = null; window.addEventListener('error', e => { if ((e.filename||'').includes('config.js')) window.__emlCfgErr = e.message; });</script>
+<script src="config.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>if (!window.supabase) document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>');</script>
 <style>
 :root{
   --bg:#0B0D12; --bg2:#12151D; --card:rgba(255,255,255,.045); --card2:rgba(255,255,255,.075);
@@ -235,8 +237,22 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 /* ============================================================
    EDIT MY LIFE — by DragonDav30
    ============================================================ */
-const CFG = window.EML_CONFIG || {};
-const DEMO = !CFG.SUPABASE_URL || !CFG.SUPABASE_ANON_KEY || !window.supabase;
+/* Legge la configurazione in qualunque formato (anche quello copiato da DragonGym) */
+function readCfg() {
+  const g = n => { try { return eval('typeof ' + n + ' !== "undefined" ? ' + n + ' : undefined'); } catch { return undefined; } };
+  const o = window.EML_CONFIG || window.CONFIG || window.SUPABASE_CONFIG || g('EML_CONFIG') || g('CONFIG') || g('SUPABASE_CONFIG') || {};
+  const url = o.SUPABASE_URL || o.supabaseUrl || o.url || window.SUPABASE_URL || g('SUPABASE_URL') || g('supabaseUrl');
+  const key = o.SUPABASE_ANON_KEY || o.SUPABASE_KEY || o.supabaseKey || o.anonKey || o.key || window.SUPABASE_ANON_KEY || window.SUPABASE_KEY
+    || g('SUPABASE_ANON_KEY') || g('SUPABASE_KEY') || g('supabaseKey') || g('SUPABASE_PUBLISHABLE_KEY');
+  return { SUPABASE_URL: (url||'').trim().replace(/\/+$/,''), SUPABASE_ANON_KEY: (key||'').trim() };
+}
+const CFG = readCfg();
+const DEMO_WHY = window.__emlCfgErr ? `config.js contiene un errore di scrittura (${window.__emlCfgErr})`
+  : !CFG.SUPABASE_URL ? 'in config.js manca SUPABASE_URL'
+  : !/^https:\/\/.+\.supabase\.co$/.test(CFG.SUPABASE_URL) ? `SUPABASE_URL non sembra corretto ("${CFG.SUPABASE_URL}")`
+  : !CFG.SUPABASE_ANON_KEY ? 'in config.js manca SUPABASE_ANON_KEY'
+  : !window.supabase ? 'la libreria Supabase non si è caricata (controlla la connessione o un blocco pubblicità)' : '';
+const DEMO = !!DEMO_WHY;
 const sb = DEMO ? null : window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
 
 /* ---------- icone ---------- */
@@ -604,7 +620,7 @@ function render() {
   $('#root').innerHTML = `<div class="app">
     <div class="top"><div class="brand">${LOGO(false)}<span class="word">Edit My Life</span></div>
       <button class="icon-btn" data-go="${v==='impostazioni'?'home':'impostazioni'}" aria-label="Impostazioni">${ic(v==='impostazioni'?'x':'gear')}</button></div>
-    ${DEMO ? `<div class="demo-band">Modalità demo: i dati restano solo su questo dispositivo. Collega Supabase in <b>config.js</b> per l'accesso con email e la sincronizzazione.</div>` : ''}
+    ${DEMO ? `<div class="demo-band">Modalità demo: i dati restano solo su questo dispositivo.<br><b>Motivo:</b> ${esc(DEMO_WHY)}.</div>` : ''}
     <main id="view" class="fade">${views[v]()}</main></div>
     ${['agenda','soldi'].includes(v) ? `<button class="fab" data-act="${v==='agenda'?'newEvent':(S.soldiTab==='fisse'?'newFixed':'newExpense')}" aria-label="Aggiungi">${ic('plus')}</button>` : ''}
     <nav class="nav">
